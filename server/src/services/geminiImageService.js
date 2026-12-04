@@ -298,11 +298,7 @@ export async function generateTextFocusedPoster(event, completion = null, purpos
   const folder = purpose === "completion"
     ? "campus-connect/posters/event-recaps"
     : "campus-connect/posters/announcements";
-  const url = await uploadImageToCloudinary(dataUri, folder);
-  if (!url || url.startsWith("data:")) {
-    throw new Error("Poster could not be saved. Check image storage configuration and try again.");
-  }
-  return url;
+  return uploadImageToCloudinary(dataUri, folder);
 }
 
 export const generatePoster1 = (event, completion) =>

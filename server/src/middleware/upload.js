@@ -1,20 +1,8 @@
 import multer from "multer";
-import path from "path";
-import fs from "fs";
 
-const ensureDir = (dir) => { if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true }); };
-
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    const dir = "uploads/events";
-    ensureDir(dir);
-    cb(null, dir);
-  },
-  filename(req, file, cb) {
-    const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    cb(null, `${unique}${path.extname(file.originalname).toLowerCase()}`);
-  },
-});
+// Use memory storage — files are held as Buffer in req.file.buffer
+// and uploaded directly to Cloudinary, never written to the local filesystem.
+const storage = multer.memoryStorage();
 
 const POSTER_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const QR_TYPES = ["image/png", "image/jpeg", "image/jpg"];
@@ -47,7 +35,7 @@ export const uploadCompletionPhotos = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: fileFilter(POSTER_TYPES),
-}).array("photos", 10); // max 10 photos
+}).array("photos", 10);
 
 export const multerErrorHandler = (err, req, res, next) => {
   if (err instanceof multer.MulterError || err.message?.startsWith("Invalid file type")) {

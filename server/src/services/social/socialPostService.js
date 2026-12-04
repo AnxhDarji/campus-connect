@@ -14,7 +14,6 @@ import { generatePromotionCaption, generateResultCaption } from "./socialCaption
 import { resolveSocialMediaUrl } from "./mediaResolver.js";
 import { getInstagramProvider, isMockMode } from "../instagram/instagramProvider.js";
 import { decryptToken } from "../instagram/tokenCrypto.js";
-import { uploadImageToCloudinary } from "../cloudinaryService.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -178,24 +177,8 @@ export async function publishDraft(draftId, userId, userRole) {
     throw err;
   }
 
-  // Resolve media URL — auto-upload to Cloudinary if local and in real mode
-  let rawUrl = draft.posterUrl;
-  if (!isMockMode() && rawUrl && (rawUrl.startsWith("/uploads/") || rawUrl.startsWith("uploads/"))) {
-    const base = process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 5001}`;
-    const fullLocalUrl = `${base}${rawUrl.startsWith("/") ? rawUrl : `/${rawUrl}`}`;
-    try {
-      const cloudUrl = await uploadImageToCloudinary(fullLocalUrl, "campus-connect/social");
-      if (cloudUrl && cloudUrl.startsWith("https://")) {
-        rawUrl = cloudUrl;
-        // Save the resolved Cloudinary URL back to the draft so future publishes reuse it
-        await SocialPostDraft.findByIdAndUpdate(draftId, { posterUrl: cloudUrl });
-        draft.posterUrl = cloudUrl;
-      }
-    } catch (uploadErr) {
-      console.warn("[Social] Cloudinary auto-upload failed:", uploadErr.message);
-    }
-  }
-  const mediaUrl = resolveSocialMediaUrl(rawUrl);
+  // Resolve media URL — must be a public HTTPS Cloudinary URL
+  const mediaUrl = resolveSocialMediaUrl(draft.posterUrl);
 
   // Load social account
   const accountQuery = draft.socialAccountId

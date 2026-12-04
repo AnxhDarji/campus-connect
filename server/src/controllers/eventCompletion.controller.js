@@ -5,6 +5,7 @@ import EventReport from "../models/EventReport.js";
 import { getLifecycleStatus } from "../utils/eventLifecycle.js";
 import { generateAndStoreReport } from "../services/eventReportService.js";
 import { generateAIPoster, generatePoster1, generatePoster2, generateTextFocusedPoster } from "../services/geminiImageService.js";
+import { uploadBufferToCloudinary } from "../services/cloudinaryService.js";
 
 const ADMIN_ROLES = ["Super Admin", "Admin", "Dept Admin"];
 
@@ -125,8 +126,12 @@ export const submitCompletion = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "Actual attendance must be an integer between 0 and 100000." });
     }
 
-    // Collect uploaded photo paths
-    const photos = (req.files || []).map((f) => `/uploads/events/${f.filename}`);
+    // Upload completion photos to Cloudinary
+    const photos = await Promise.all(
+      (req.files || []).map((f) =>
+        uploadBufferToCloudinary(f.buffer, "campus-connect/completion-photos", f.mimetype)
+      )
+    );
 
     // Save completion
     const [completion] = await EventCompletion.create(
