@@ -1,5 +1,13 @@
 import * as authService from "../services/auth.service.js";
 
+const isProduction = process.env.NODE_ENV === "production";
+const tokenCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "strict",
+  path: "/",
+};
+
 export const register = async (req, res, next) => {
   try {
     const result = await authService.register(req.body);
@@ -10,10 +18,8 @@ export const register = async (req, res, next) => {
 };
 
 const setCookieToken = (res, token) => {
-  res.cookie('token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+  res.cookie("token", token, {
+    ...tokenCookieOptions,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };
@@ -50,6 +56,6 @@ export const login = async (req, res, next) => {
 };
 
 export const logout = (req, res) => {
-  res.clearCookie('token', { httpOnly: true, sameSite: 'strict' });
+  res.clearCookie("token", tokenCookieOptions);
   res.json({ success: true, message: 'Logged out successfully.' });
 };
