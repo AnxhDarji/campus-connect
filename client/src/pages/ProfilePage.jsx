@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getMyRequests } from "../services/eventService";
-import api from "../services/api";
+import api, { apiUrl } from "../services/api";
 import LoadingState from "../components/LoadingState";
 
 const STATUS_BADGE = {
@@ -185,7 +185,7 @@ export default function ProfilePage() {
               <div className="space-y-3">
                 {/* Primary: OAuth flow */}
                 <a
-                  href="http://localhost:5001/api/instagram/connect"
+                  href={apiUrl("/api/instagram/connect")}
                   className="inline-flex w-full justify-center px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 text-white text-xs font-semibold hover:opacity-90"
                 >
                   Connect Instagram (OAuth)
