@@ -100,6 +100,7 @@ export default function App() {
 
           <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
             <Route index element={null} />
+            <Route path="dashboard" element={<Navigate to="/admin" replace />} />
             <Route path="pending" element={<AdminRequestsPage statusFilter="Pending Approval" title="Pending Requests" />} />
             <Route path="approved" element={<AdminRequestsPage statusFilter="Approved" title="Approved Requests" />} />
             <Route path="rejected" element={<AdminRequestsPage statusFilter="Rejected" title="Rejected Requests" />} />
